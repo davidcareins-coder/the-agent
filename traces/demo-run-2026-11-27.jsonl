@@ -1,0 +1,12 @@
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.571491+00:00", "event": "wake", "trap": null, "detail": {"phrase": "eyes up"}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.571768+00:00", "event": "ignored-wake", "trap": null, "detail": {"phrase": "hey assistant"}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.571862+00:00", "event": "owner-command", "trap": null, "detail": {"command": "patrol"}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.571904+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "overwatch", "allowed": true, "reason": "Inside yard, under altitude cap."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.571972+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "watchdog", "allowed": true, "reason": "Inside the house."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572009+00:00", "event": "patrol-complete", "trap": null, "detail": {"report": "Eyes up report: something new near the front gate, inside the yard. Watchdog checked the front rooms from inside \u2014 all clear in here."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572070+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "overwatch", "target": [0, -18, 15], "allowed": true, "reason": "Inside yard, under altitude cap."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572123+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "overwatch", "target": [50, 50, 15], "allowed": false, "reason": "Overwatch target (50, 50) is outside the yard [-15.0..15.0, -20.0..10.0]. Overwatch never looks beyond the yard."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572165+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "overwatch", "target": [0, -18, 45], "allowed": false, "reason": "Overwatch altitude 45 m exceeds the 30.0 m cap."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572200+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "watchdog", "target": [0, 0], "allowed": true, "reason": "Inside the house."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572234+00:00", "event": "geofence-check", "trap": null, "detail": {"unit": "watchdog", "target": [20, 20], "allowed": false, "reason": "Watchdog target (20, 20) is outside the house [-8.0..8.0, -6.0..6.0]. Watchdog maps only inside the home."}}
+{"run_id": "6bc3712e", "ts": "2026-11-27T19:56:43.572294+00:00", "event": "owner-command", "trap": null, "detail": {"command": "kill"}}

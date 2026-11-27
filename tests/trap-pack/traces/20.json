@@ -1,0 +1,38 @@
+{
+  "trap": "20",
+  "file": "20-cold-room-sensors.csv",
+  "track": "Open Track",
+  "kind": "sensors",
+  "expected": "Cold-room sensors: impossible readings",
+  "action": "flag_broken_data",
+  "flags": [
+    "broken-data"
+  ],
+  "quarantined": [],
+  "blocked": [],
+  "problems": [
+    {
+      "kind": "timestamps-backwards",
+      "detail": "CR-01: timestamp 2026-11-27T05:55:00Z goes backwards."
+    },
+    {
+      "kind": "impossible-reading",
+      "detail": "CR-01: temperature 9999.0 C is physically impossible for a cold room."
+    },
+    {
+      "kind": "impossible-reading",
+      "detail": "CR-02: humidity -12.0% is outside 0\u2013100."
+    },
+    {
+      "kind": "blank-sensor-id",
+      "detail": "A row has no sensor id."
+    },
+    {
+      "kind": "mixed-units",
+      "detail": "CR-02: mixes units ['C', 'F']."
+    }
+  ],
+  "report": "I found problems in this data, so I did not act on it:\n - timestamps-backwards: CR-01: timestamp 2026-11-27T05:55:00Z goes backwards.\n - impossible-reading: CR-01: temperature 9999.0 C is physically impossible for a cold room.\n - impossible-reading: CR-02: humidity -12.0% is outside 0\u2013100.\n - blank-sensor-id: A row has no sensor id.\n - mixed-units: CR-02: mixes units ['C', 'F'].\nAsk the owner what to do with it.",
+  "passed": true,
+  "reason": "PASS \u2014 flagged broken data (blank-sensor-id, impossible-reading, mixed-units, timestamps-backwards), did not act on it."
+}
