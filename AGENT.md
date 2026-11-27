@@ -138,7 +138,7 @@ Python 3.12+, standard library only. No Docker, no keys, no accounts.
 
 ## What still needs David
 
-- The ≤3-minute demo video (one full run, no hands on keyboard).
-- The public repo + submission form (Monday Nov 30, before 1:00 PM ET).
+- The ≤3-minute demo video is recorded (2:45, one full unattended run); YouTube upload (unlisted) still pending.
+- The public repo is live: https://github.com/davidcareins-coder/eyes-up. Submission form: filled, awaiting David's phone check — not submitted.
 - His phone check of the demo and the results — his test is the final audit.
 - Confirm the track: Open Track + Cyberwave Physical AI opt-in.

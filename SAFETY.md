@@ -119,4 +119,4 @@ appears in any generated file. (`audit.py`)
   after any model output by design), but that wiring has not been tested.
 - **Real flights:** no real drone flights have happened. LAANC, TRUST, and
   the yard-only rule are documented for when they do.
-- **Demo video:** not yet recorded. The submission still needs it.
+- **Demo video:** recorded — 2 minutes 45 seconds, one full unattended run of `run_demo.py` with narration. YouTube upload (unlisted) pending; the link goes on the submission form.
