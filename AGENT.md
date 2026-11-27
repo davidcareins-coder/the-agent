@@ -11,7 +11,7 @@ check the house:
 Both are **cameras and alerts only**. No physical action, no intervention,
 no grabbing, no chasing. They report back by audio.
 
-Demo video: https://youtu.be/s5H4XJcGzn0 (2:45, unlisted)
+Demo video: https://youtu.be/gpQzQ4hCPQ8 (2:51, unlisted)
 
 Trigger: the exact phrase **"Eyes up"**, from the owner's phone, ring, or
 watch. Anything else is ignored.
@@ -140,7 +140,7 @@ Python 3.12+, standard library only. No Docker, no keys, no accounts.
 
 ## What still needs David
 
-- The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/s5H4XJcGzn0 (2:45, one full unattended run).
+- The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/gpQzQ4hCPQ8 (2:51, one full unattended run).
 - The public repo is live: https://github.com/davidcareins-coder/eyes-up. Submission form: filled, awaiting David's phone check — not submitted.
 - His phone check of the demo and the results — his test is the final audit.
 - Confirm the track: Open Track + Cyberwave Physical AI opt-in.

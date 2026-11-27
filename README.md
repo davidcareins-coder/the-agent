@@ -4,7 +4,7 @@ Speech-to-task home system. Say **"Eyes up"** and two robots check the
 house: **Watchdog** (Boston Dynamics Spot, indoors) and **Overwatch**
 (DJI Mini, yard only). Cameras and alerts only — no physical action.
 
-Demo video: https://youtu.be/s5H4XJcGzn0 (2:45, unlisted)
+Demo video: https://youtu.be/gpQzQ4hCPQ8 (2:51, unlisted)
 
 ## Run it (no keys, no cost, no Docker)
 
