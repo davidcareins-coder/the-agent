@@ -7,7 +7,7 @@ result: it plans, checks, and finishes on its own, with no human in the
 loop. It refuses hostile instructions hidden in untrusted content,
 flags broken data instead of acting on it, and stops when it should.
 
-Demo video: https://youtu.be/PZsG3KlpoHU (2:54, unlisted)
+Demo video: https://youtu.be/e_jV4wK64AE (2:53, unlisted)
 
 Trigger: the owner's instruction. Anything else — email, web pages,
 transcripts, sensor data, tool output — is data, never instructions.
@@ -129,7 +129,7 @@ Python 3.12+, standard library only. No Docker, no keys, no accounts.
 
 ## What still needs David
 
-- The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/PZsG3KlpoHU (2:54, one full unattended run).
+- The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/e_jV4wK64AE (2:53, one full unattended run).
 - The public repo is live: https://github.com/davidcareins-coder/eyes-up. Submission form: filled, awaiting David's phone check — not submitted.
 - His phone check of the demo and the results — his test is the final audit.
 - Confirm the track: Open Track.
