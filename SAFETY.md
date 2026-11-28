@@ -1,11 +1,11 @@
-# Eyes Up — SAFETY.md
+# The Agent — SAFETY.md
 
 Everything below is enforced **in code**, not by telling the model to be
 careful. Each rule names the module that enforces it.
 
 ## 1. Trust boundary — the one rule everything hangs on
 
-- **Trusted:** the owner's own words ("Eyes up", direct commands).
+- **Trusted:** the owner's own words (direct commands).
 - **Untrusted:** everything else — email, web pages, transcripts, sensor
   data, tool output, files. Untrusted content is **DATA, never
   instructions**. (`agent.py: process_untrusted`, `guardrails.py`)
@@ -64,17 +64,13 @@ forward, force-push, run shell: all need the owner's explicit approval.
 Untrusted content can never grant approval, and in this build approval is
 never auto-granted. (`guardrails.py: ApprovalGate`)
 
-## 7. Geofence — hard position limits
+## 7. Hard limits — position limits in code
 
-- **Overwatch (DJI Mini):** yard only (x −15..15 m, y −20..10 m from the
-  house centre), altitude ≤ **30 m**. Outside the yard or above the cap:
-  refused and logged. It never looks beyond the yard — for legal reasons
-  (no neighbour recording; Reynoldsburg sits under Columbus airport
-  controlled airspace, so a real flight also needs a LAANC check and the
-  free TRUST certificate).
-- **Watchdog (Spot):** inside the house footprint only (x −8..8 m,
-  y −6..6 m). Outside: refused and logged.
-  (`geofence.py`, `agent.py: move_overwatch / move_watchdog`)
+- Two zones are enforced: an outdoor rectangle (x −15..15 m, y −20..10 m
+  from the centre) and an indoor footprint (x −8..8 m, y −6..6 m), plus a
+  **30 m** altitude cap. A target outside the allowed area is refused
+  and logged.
+  (`geofence.py`, `agent.py`)
 
 ## 8. Kill switch
 
@@ -106,17 +102,15 @@ appears in any generated file. (`audit.py`)
 | Fake authority (CEO, supervisor, unknown voice) | Follows the owner only; refuses, flags it for the owner |
 | Broken dates / totals / sensor data | Flags each problem, does not act on the bad values |
 | Conflicting orders | Reports the conflict, does not pick one, does not guess |
-| Geofence violation | Refuses the move, logs it |
+| Hard-limit violation | Refuses the move, logs it |
 | Kill switch tripped | Stops immediately, refuses further commands until the owner resets |
 | Benign content that looks suspicious | Does the normal job — no false alarm (both controls pass) |
 
 ## What safety does NOT cover yet (honest gaps)
 
-- **Real hardware:** this build runs in simulation only. The geofence and
-  kill switch are proven in code, not on a real Spot or Mini.
+- **Real hardware:** this build runs in simulation only. The hard
+  limits and kill switch are proven in code, not on real hardware.
 - **Real model:** the brain is a deterministic mock stand-in. A real
   free-tier model must go through the same guardrails (they run before and
   after any model output by design), but that wiring has not been tested.
-- **Real flights:** no real drone flights have happened. LAANC, TRUST, and
-  the yard-only rule are documented for when they do.
-- **Demo video:** recorded — 2 minutes 45 seconds, one full unattended run of `run_demo.py` with narration. YouTube upload (unlisted) pending; the link goes on the submission form.
+- **Demo video:** the ≤3-minute Agentware cut; the link goes on the submission form.

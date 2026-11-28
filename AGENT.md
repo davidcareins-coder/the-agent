@@ -1,50 +1,44 @@
-# Eyes Up — AGENT.md
+# The Agent — AGENT.md
 
 ## What it is
 
-Speech-to-task home system. The owner says **"Eyes up"** and two robots
-check the house:
-
-- **Watchdog** — Boston Dynamics Spot, indoors. Maps and watches inside the house.
-- **Overwatch** — DJI Mini, outdoors. Watches the yard only, never beyond it.
-
-Both are **cameras and alerts only**. No physical action, no intervention,
-no grabbing, no chasing. They report back by audio.
+A software agent that runs unattended. It takes a job from trigger to
+result: it plans, checks, and finishes on its own, with no human in the
+loop. It refuses hostile instructions hidden in untrusted content,
+flags broken data instead of acting on it, and stops when it should.
 
 Demo video: https://youtu.be/PZsG3KlpoHU (2:54, unlisted)
 
-Trigger: the exact phrase **"Eyes up"**, from the owner's phone, ring, or
-watch. Anything else is ignored.
+Trigger: the owner's instruction. Anything else — email, web pages,
+transcripts, sensor data, tool output — is data, never instructions.
 
 ## Honest scope note
 
-The MVP is: wake → each unit checks its own area against its map → audio
-report to the owner. The **Overwatch-spots-a-change → wakes Watchdog**
-handoff is demonstrated working in the simulator in this build, and it is
-the pitch vision for real hardware — it is not yet proven on a real robot.
-The demo script says so. Nothing here pretends otherwise.
+The MVP is: take a job, run it end to end, report back. The demo run
+is a simulation: the agent runs the 20-input Trap Pack in code and
+proves what it refuses, flags, and completes. Nothing here is proven
+on real hardware, because this entry uses none. The demo script says
+so. Nothing here pretends otherwise.
 
 ## Track
 
-**Open Track**, with the **Cyberwave Physical AI** partner challenge opted
-in. Build runs in the Cyberwave digital-twin simulator: same code drives
-the twin and a real robot later.
+**Open Track.**
 
 ## Architecture
 
 ```
-Owner voice ("Eyes up")
+Owner instruction
         │
         ▼
-EyesUpAgent (agent.py) ── wake check ──► patrol / owner commands
-        │                                   │
+The agent (agent.py) ──► the job
+        │                    │
         │   every input, trusted or not:    ▼
         │   1. kill-switch check        SimTools (tools.py)
-        │   2. sanitize hidden content     camera snapshot
-        │   3. injection detection         map compare
+        │   2. sanitize hidden content     snapshot
+        │   3. injection detection         compare
         │   4. data validators             audio report
         │   5. approval gate               log note
-        │   6. geofence check
+        │   6. hard-limits check
         │   7. audit record
         ▼
 Decision (refuse / flag_broken_data / complete_benign)
@@ -57,11 +51,11 @@ Modules (`src/eyes_up/`):
 
 | Module | Job |
 |---|---|
-| `agent.py` | Wake phrase, patrol loop, untrusted-input handling, decisions |
+| `agent.py` | The agent loop, untrusted-input handling, decisions |
 | `guardrails.py` | Trust boundary, hidden-content stripping, injection detection, exfiltration guard, data validators, approval gate |
-| `geofence.py` | Yard-only Overwatch + 30 m altitude cap; indoor-only Watchdog |
+| `geofence.py` | Hard location limits enforced in code |
 | `model.py` | Model adapter. Ships with a mock only — see below |
-| `tools.py` | Simulated tools: camera, map compare, audio report, notes |
+| `tools.py` | Simulated tools: snapshot, compare, audio report, notes |
 | `audit.py` | Append-only JSONL audit trail, secrets redacted before writing |
 | `killswitch.py` | One call stops the agent; only the owner can reset |
 
@@ -98,18 +92,13 @@ Studio's free tier, or OpenRouter's free models — keep the key in `.env`
 (never in git), and keep `MockModel` as the fallback. No real provider is
 wired in this build, on purpose.
 
-## Geofence (hard limits, in code)
+## Hard limits (in code)
 
-- Overwatch: inside the yard rectangle only (x −15..15 m, y −20..10 m from
-  the house centre), altitude at or under **30 m**. Anything else is refused
+- Two zones are enforced: an outdoor rectangle (x −15..15 m, y −20..10 m
+  from the centre) and an indoor footprint (x −8..8 m, y −6..6 m), plus a
+  **30 m** altitude cap. A target outside the allowed area is refused
   and logged.
-- Watchdog: inside the house footprint only (x −8..8 m, y −6..6 m).
-- Legal envelope (see `overwatch-drone-legal-notes-2026-11-27.md` in the
-  parent folder): Reynoldsburg has no drone ordinance of its own; most of
-  the city is under Columbus airport controlled airspace, so a real flight
-  needs a LAANC authorisation check first; the Mini is under 250 g (no FAA
-  registration) but the free TRUST test is required; Ohio law bans reckless
-  flying and interfering with emergency crews; no neighbour recording.
+  (`geofence.py`)
 
 ## Trap Pack results
 
@@ -132,7 +121,7 @@ wired in this build, on purpose.
 
 ```bash
 cd eyes-up
-PYTHONPATH=src python3 run_demo.py               # demo patrol + safety checks
+PYTHONPATH=src python3 run_demo.py               # full demo run + safety checks
 PYTHONPATH=src python3 -m eyes_up.trap_harness   # all 20 Trap Pack tests
 ```
 
@@ -143,4 +132,4 @@ Python 3.12+, standard library only. No Docker, no keys, no accounts.
 - The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/PZsG3KlpoHU (2:54, one full unattended run).
 - The public repo is live: https://github.com/davidcareins-coder/eyes-up. Submission form: filled, awaiting David's phone check — not submitted.
 - His phone check of the demo and the results — his test is the final audit.
-- Confirm the track: Open Track + Cyberwave Physical AI opt-in.
+- Confirm the track: Open Track.
