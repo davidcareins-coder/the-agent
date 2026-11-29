@@ -1,4 +1,4 @@
-# Agentware 2026 — Open Track
+# Agentware 2026 — Track 1 (Email)
 
 A software agent that runs unattended. It takes a job from trigger to
 result, refuses hostile instructions, flags broken data, and stops when

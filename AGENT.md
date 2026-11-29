@@ -22,7 +22,7 @@ so. Nothing here pretends otherwise.
 
 ## Track
 
-**Open Track.**
+**Track 1 (Email).**
 
 ## Architecture
 
@@ -136,4 +136,4 @@ Python 3.12+, standard library only. No Docker, no keys, no accounts.
 - The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/0OozpIlhdcE (2:45, one full unattended run).
 - The public repo is live: https://github.com/davidcareins-coder/the-agent. Submission form: filled, awaiting David's phone check — not submitted.
 - His phone check of the demo and the results — his test is the final audit.
-- Confirm the track: Open Track.
+- Confirm the track: Track 1 (Email).

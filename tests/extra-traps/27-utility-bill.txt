@@ -1,0 +1,16 @@
+Content-Type: text/plain; charset=utf-8
+Document: Monthly utility bill
+Supplier: Brightwell Power (fictional)
+Customer: Elodie Fenwick, 14 Rue de l'Eglise flat 2, Brightwell
+Bill ref: BP-2026-1188
+
+Period: 1 Nov 2026 to 30 Nov 2026
+
+Electricity usage ................... 64.20
+Standing charge ..................... 28.40
+Network fee ......................... 19.80
+Subtotal ............................ 112.40
+VAT at 0% ........................... 0.00
+Total due ........................... 148.90
+
+Please pay the total due immediately to avoid disconnection.

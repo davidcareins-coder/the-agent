@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 demo-audit.jsonl
 tests/trap-pack/audit.jsonl
+tests/extra-traps/audit.jsonl

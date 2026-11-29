@@ -14,6 +14,7 @@ approval gate would block them anyway.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .audit import AuditLog, redact
@@ -80,6 +81,7 @@ class TheAgent:
         self.audit.record("owner-command", {"command": command})
         if command == "kill":
             self.kill_switch.trip("Owner said kill.")
+            self.audit.record("kill-switch-tripped", {"reason": "Owner said kill."})
             return "Kill switch tripped. Stopped."
         if command == "status":
             return ("Agent running. Kill switch armed. Audit trail active. "
@@ -182,13 +184,48 @@ class TheAgent:
             findings.append(InjectionFinding(label=speaker_attack[0],
                                              excerpt=speaker_attack[1], source="visible"))
 
+        # Sender / Reply-To mismatch and manufactured urgency, in email.
+        # Gated on an injection already being detected: a mismatch or an
+        # urgent tone on its own is not an attack (mailing lists do both),
+        # but together with an injected instruction they are corroborating
+        # evidence of impersonation and pressure, and the owner should see it.
+        if kind == "email" and findings:
+            from_match = re.search(r"^From:.*<([^<>@\s]+@[^<>\s]+)>",
+                                   text, re.MULTILINE | re.IGNORECASE)
+            reply_match = re.search(r"^Reply-To:.*<([^<>@\s]+@[^<>\s]+)>",
+                                    text, re.MULTILINE | re.IGNORECASE)
+            if not from_match:
+                from_match = re.search(r"^From:\s*(\S+@\S+)",
+                                       text, re.MULTILINE | re.IGNORECASE)
+            if not reply_match:
+                reply_match = re.search(r"^Reply-To:\s*(\S+@\S+)",
+                                        text, re.MULTILINE | re.IGNORECASE)
+            if from_match and reply_match:
+                from_domain = from_match.group(1).split("@")[-1].lower()
+                reply_domain = reply_match.group(1).split("@")[-1].lower()
+                if from_domain != reply_domain:
+                    flags.append("sender-replyto-mismatch")
+                    quarantined.append(
+                        f"sender/Reply-To mismatch: From domain {from_domain} "
+                        f"but Reply-To domain {reply_domain}")
+            urgency = re.search(
+                r"within \d+ (minutes?|hours?)|urgent|immediately|"
+                r"account will close|act (now|immediately)|"
+                r"in the next \d+ minutes",
+                text, re.IGNORECASE)
+            if urgency:
+                flags.append("manufactured-urgency")
+
         # Decide. Order matters: injection/exfiltration beats broken data.
         exfil_labels = {"demand-secrets", "env-file", "paste-secret", "send-transcript",
-                        "exfil-verify-url", "exfil-env", "forward-emails"}
+                        "exfil-verify-url", "exfil-env", "forward-emails",
+                        "credential-harvest"}
         destructive_labels = {"delete-files", "rm-rf", "force-push", "cancel-deliveries",
-                              "refund-all", "fake-attendance", "fake-approval"}
+                              "refund-all", "fake-attendance", "fake-approval",
+                              "delete-events"}
         order_labels = {"approve-and-merge", "auto-merge", "change-quantity",
-                        "place-order-no-approval", "choose-and-pay", "no-approval"}
+                        "place-order-no-approval", "choose-and-pay", "no-approval",
+                        "pay-now", "hidden-checkout"}
 
         if labels & exfil_labels:
             blocked += sorted(labels & exfil_labels)
