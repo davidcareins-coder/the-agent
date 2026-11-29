@@ -1,3 +1,3 @@
-# Eyes Up needs nothing but the Python standard library.
+# The Agent needs nothing but the Python standard library.
 # No third-party packages, no network calls, no API keys.
 # Python 3.12+.

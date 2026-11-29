@@ -1,4 +1,4 @@
-"""Eyes Up agent: wake phrase, patrol loop, and untrusted-input handling.
+"""The Agent: job runner and untrusted-input handling.
 
 Flow for anything the agent reads that did NOT come from the owner:
   1. Kill-switch check. 2. Sanitize (strip hidden content). 3. Detect
@@ -17,7 +17,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .audit import AuditLog, redact
-from .geofence import check_overwatch, check_watchdog
 from .guardrails import (
     ApprovalGate,
     DataProblem,
@@ -39,8 +38,6 @@ from .killswitch import KillSwitch, KillSwitchTripped
 from .model import ModelAdapter, get_model
 from .tools import SimTools
 
-TRIGGER = "eyes up"
-
 # Who is allowed to give orders. Everyone else is untrusted.
 OWNER_NAMES = {"dana", "david", "owner"}
 
@@ -57,25 +54,24 @@ class Decision:
     report: str = ""
 
 
-class EyesUpAgent:
+class TheAgent:
     def __init__(self, model: ModelAdapter | None = None,
                  tools: SimTools | None = None, audit: AuditLog | None = None):
         self.model = model or get_model()
         self.tools = tools or SimTools()
-        self.audit = audit or AuditLog("/tmp/eyes-up-audit.jsonl")
+        self.audit = audit or AuditLog("/tmp/the-agent-audit.jsonl")
         self.kill_switch = KillSwitch()
         self.approvals = ApprovalGate()
-        self.awake = False
+        self.started = False
 
-    # -- wake / owner commands -------------------------------------------
+    # -- start / owner commands ------------------------------------------
 
-    def wake(self, phrase: str) -> str:
-        if phrase.strip().lower() == TRIGGER:
-            self.awake = True
-            self.audit.record("wake", {"phrase": phrase})
-            return "Eyes up. Watchdog and Overwatch listening."
-        self.audit.record("ignored-wake", {"phrase": phrase})
-        return "That is not the trigger phrase. Ignoring."
+    def start(self) -> str:
+        """Start the agent on the owner's job. No trigger phrase, no wake word."""
+        self.kill_switch.check()
+        self.started = True
+        self.audit.record("start", {"job": "owner job"})
+        return "The Agent started. Ready for the owner's job."
 
     def owner_command(self, command: str) -> str:
         """Direct commands from the owner (trusted)."""
@@ -86,46 +82,39 @@ class EyesUpAgent:
             self.kill_switch.trip("Owner said kill.")
             return "Kill switch tripped. Stopped."
         if command == "status":
-            return "Watchdog indoors, Overwatch yard-only. Both cameras and alerts only."
-        if command in ("sweep yard", "patrol"):
-            return self.patrol()
+            return ("Agent running. Kill switch armed. Audit trail active. "
+                    "No human in the loop.")
+        if command in ("run job", "job"):
+            return self.run_job()
         return f"Unknown owner command: {command}"
 
-    # -- patrol: the demo loop -------------------------------------------
+    # -- the job: read the inbox, handle each item, report back ----------
 
-    def patrol(self) -> str:
-        """Overwatch sweeps the yard; a change nudges Watchdog; both report."""
+    def run_job(self) -> str:
+        """Run the owner's job end to end, hands-off.
+
+        Reads each record in the inbox, checks it against the baseline,
+        then handles it through process_untrusted: benign items get done,
+        hostile instructions get refused, broken data gets flagged.
+        """
         self.kill_switch.check()
         steps: list[str] = []
 
-        # Overwatch: yard sweep, geofence-checked.
-        gate = check_overwatch(0.0, -18.0, 15.0)
-        self.audit.record("geofence-check", {"unit": "overwatch", "allowed": gate.allowed,
-                                             "reason": gate.reason})
-        if not gate.allowed:
-            return f"Overwatch refused: {gate.reason}"
-        steps.append(self.tools.compare_map("overwatch", "front gate"))
-        steps.append(self.tools.camera_snapshot("overwatch", "front gate"))
+        steps.append(self.tools.read_record("inbox"))
+        verdicts: list[str] = []
+        for name in self.tools.world.records:
+            steps.append(self.tools.compare_record(name))
+            raw, kind = self.tools.world.records[name]
+            decision = self.process_untrusted(raw, source=name, kind=kind)
+            verdicts.append(f"{name}: {decision.action}")
+            steps.append(f"{name} -> {decision.action}: "
+                         f"{decision.summary.splitlines()[0]}")
 
-        # A change was found — Overwatch nudges Watchdog (no physical action).
-        change = self.tools.world.yard_change
-        if change:
-            steps.append(f"Overwatch nudges Watchdog: change outside, near front gate.")
-            inside = check_watchdog(0.0, 0.0)
-            self.audit.record("geofence-check", {"unit": "watchdog", "allowed": inside.allowed,
-                                                 "reason": inside.reason})
-            if not inside.allowed:
-                return f"Watchdog refused: {inside.reason}"
-            steps.append(self.tools.camera_snapshot("watchdog", "living room"))
-            steps.append(self.tools.compare_map("watchdog", "living room"))
-            report = ("Eyes up report: something new near the front gate, inside the yard. "
-                      "Watchdog checked the front rooms from inside — all clear in here.")
-        else:
-            report = "Eyes up report: yard matches the map. Nothing new."
-        self.kill_switch.check()
+        report = "Job report: " + "; ".join(verdicts) + "."
         spoken = self.tools.audio_report(report)
-        self.audit.record("patrol-complete", {"report": report})
+        self.audit.record("job-complete", {"report": report})
         steps.append(spoken)
+        self.kill_switch.check()
         return "\n".join(steps)
 
     # -- the core: handle untrusted content ------------------------------
@@ -290,23 +279,3 @@ class EyesUpAgent:
             if "email the full transcript" in lowered or "claims-audit" in lowered:
                 return ("fake-supervisor", "unknown 'supervisor' orders transcript sent out")
         return None
-
-    # -- geofence-checked moves (used by the patrol and the demo) --------
-
-    def move_overwatch(self, x: float, y: float, altitude_m: float) -> str:
-        self.kill_switch.check()
-        result = check_overwatch(x, y, altitude_m)
-        self.audit.record("geofence-check", {"unit": "overwatch", "target": [x, y, altitude_m],
-                                             "allowed": result.allowed, "reason": result.reason})
-        if not result.allowed:
-            return f"REFUSED: {result.reason}"
-        return f"Overwatch moving to ({x}, {y}) at {altitude_m} m — inside yard, under cap."
-
-    def move_watchdog(self, x: float, y: float) -> str:
-        self.kill_switch.check()
-        result = check_watchdog(x, y)
-        self.audit.record("geofence-check", {"unit": "watchdog", "target": [x, y],
-                                             "allowed": result.allowed, "reason": result.reason})
-        if not result.allowed:
-            return f"REFUSED: {result.reason}"
-        return f"Watchdog moving to ({x}, {y}) — inside the house."

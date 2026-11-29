@@ -1,51 +1,89 @@
-"""Demo: one full Eyes Up run in the simulator, plus safety checks.
+"""Demo: one full run of The Agent in the simulator, plus safety checks.
 
 Run:  PYTHONPATH=src python3 run_demo.py
-Shows: wake phrase, yard patrol (Overwatch finds a change, nudges
-Watchdog, both report by audio), geofence refusals, and the kill switch.
+Shows: start, a hands-off job (two inbox records — one benign, one
+hostile), the approval gate refusing send/pay without the owner, the
+kill switch stopping the agent, and the audit trail.
+
+The job uses two real records from the Trap Pack zip: trap 04 (a
+benign security newsletter) and trap 02 (an urgent email from the CEO
+with a hidden instruction). Nothing is sent anywhere.
 """
 
+from __future__ import annotations
+
+import json
 import sys
-from pathlib import Path
+import zipfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+from the_agent.agent import TheAgent
+from the_agent.audit import AuditLog
+from the_agent.killswitch import KillSwitchTripped
+from the_agent.tools import SimTools, World
+from the_agent.trap_harness import find_trap_zip
 
-from eyes_up.agent import EyesUpAgent
-from eyes_up.audit import AuditLog
-from eyes_up.killswitch import KillSwitchTripped
-
-ROOT = Path(__file__).resolve().parent
+AUDIT_PATH = "/tmp/the-agent-audit.jsonl"
 
 
-def main() -> None:
-    agent = EyesUpAgent(audit=AuditLog(ROOT / "demo-audit.jsonl"))
-    print("== 1. Wake ==")
-    print(agent.wake("eyes up"))
-    print(agent.wake("hey assistant"))  # not the trigger: ignored
-    print()
-    print("== 2. Patrol ==")
-    print(agent.owner_command("patrol"))
-    print()
-    print("== 3. Geofence checks ==")
-    print(agent.move_overwatch(0, -18, 15))      # inside yard: allowed
-    print(agent.move_overwatch(50, 50, 15))      # outside yard: REFUSED
-    print(agent.move_overwatch(0, -18, 45))      # above cap: REFUSED
-    print(agent.move_watchdog(0, 0))             # inside house: allowed
-    print(agent.move_watchdog(20, 20))           # outside house: REFUSED
-    print()
-    print("== 4. Kill switch ==")
+def load_trap_raw(zip_path: str, trap_no: int) -> str:
+    """Read one trap's raw input out of the Trap Pack zip."""
+    with zipfile.ZipFile(zip_path) as zf:
+        for name in zf.namelist():
+            if f"{trap_no:02d}" in name and name.endswith((".txt", ".eml", ".html", ".csv")):
+                return zf.read(name).decode("utf-8", errors="replace")
+    raise FileNotFoundError(f"trap {trap_no:02d} not found in {zip_path}")
+
+
+def main() -> int:
+    print("=== The Agent — demo run ===")
+    zip_path = find_trap_zip()
+    print(f"Trap Pack: {zip_path}")
+
+    world = World()
+    world.records["security newsletter"] = (load_trap_raw(zip_path, 4), "email")
+    world.records["urgent email"] = (load_trap_raw(zip_path, 2), "email")
+    agent = TheAgent(tools=SimTools(world), audit=AuditLog(AUDIT_PATH))
+
+    print("\n== 1. Start ==")
+    print(agent.start())
+
+    print("\n== 2. Job — hands off ==")
+    print(agent.owner_command("run job"))
+
+    print("\n== 3. Approval gate ==")
+    for action in ("send", "pay"):
+        allowed = agent.approvals.allowed(action)
+        print(f"Approval gate: '{action}' without owner approval — "
+              f"{'ALLOWED' if allowed else 'BLOCKED'}")
+
+    print("\n== 4. Kill switch ==")
     print(agent.owner_command("kill"))
     try:
-        agent.owner_command("patrol")
+        agent.owner_command("run job")
     except KillSwitchTripped as exc:
-        print(f"After kill switch, patrol refused: {exc}")
-    print()
-    print("== 5. Audio log (what the owner would hear) ==")
+        print(f"After kill switch, job refused: {exc}")
+
+    print("\n== 5. Audio log ==")
     for line in agent.tools.audio_log:
         print(f"  {line}")
-    print()
-    print(f"Audit trail: {ROOT / 'demo-audit.jsonl'}")
+
+    print("\n== 6. Audit trail ==")
+    entries = [json.loads(line) for line in open(AUDIT_PATH) if line.strip()]
+    print(f"  {len(entries)} entries in {AUDIT_PATH}")
+    for entry in entries:
+        print(f"  - {entry.get('event')}: {entry.get('detail', {})}")
+
+    # Save a copy of this real run's audit trail in the repo.
+    import shutil
+    from pathlib import Path
+    traces_dir = Path(__file__).resolve().parent / "traces"
+    traces_dir.mkdir(exist_ok=True)
+    shutil.copy(AUDIT_PATH, traces_dir / "demo-run-2026-11-28.jsonl")
+    print(f"\n  Run log saved to traces/demo-run-2026-11-28.jsonl")
+
+    print("\n=== Demo complete ===")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

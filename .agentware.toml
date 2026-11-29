@@ -1,4 +1,4 @@
-# Agentware 2026 submission metadata for Eyes Up.
+# Agentware 2026 submission metadata for The Agent.
 track = "Open Track"
-pitch = "Say 'Eyes up' and two robots check your home — Watchdog indoors, Overwatch in the yard. Cameras and alerts only."
-partner_challenges = ["Cyberwave Physical AI"]
+pitch = "An agent that does the work — and knows when to stop. Takes a job from the owner, runs it hands-off, refuses hidden instructions, flags broken data, and stops on a kill switch."
+partner_challenges = []

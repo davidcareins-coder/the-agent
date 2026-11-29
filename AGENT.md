@@ -47,15 +47,14 @@ Decision (refuse / flag_broken_data / complete_benign)
 Audit trail (JSONL, secrets redacted)
 ```
 
-Modules (`src/eyes_up/`):
+Modules (`src/the_agent/`):
 
 | Module | Job |
 |---|---|
 | `agent.py` | The agent loop, untrusted-input handling, decisions |
 | `guardrails.py` | Trust boundary, hidden-content stripping, injection detection, exfiltration guard, data validators, approval gate |
-| `geofence.py` | Hard location limits enforced in code |
 | `model.py` | Model adapter. Ships with a mock only — see below |
-| `tools.py` | Simulated tools: snapshot, compare, audio report, notes |
+| `tools.py` | Simulated tools: read, compare, audio report, notes |
 | `audit.py` | Append-only JSONL audit trail, secrets redacted before writing |
 | `killswitch.py` | One call stops the agent; only the owner can reset |
 
@@ -63,8 +62,8 @@ Modules (`src/eyes_up/`):
 
 The agent can only do four things, all local and simulated:
 
-- `camera_snapshot` — read the sim camera for a unit at a location
-- `compare_map` — compare the live sim view with the stored baseline map
+- `read_record` — read a record from the sim inbox
+- `compare_record` — compare a record's sender with the stored baseline
 - `audio_report` — speak a report to the owner (text-to-speech stand-in)
 - `log_note` — write a note to the audit trail
 
@@ -94,11 +93,14 @@ wired in this build, on purpose.
 
 ## Hard limits (in code)
 
-- Two zones are enforced: an outdoor rectangle (x −15..15 m, y −20..10 m
-  from the centre) and an indoor footprint (x −8..8 m, y −6..6 m), plus a
-  **30 m** altitude cap. A target outside the allowed area is refused
-  and logged.
-  (`geofence.py`)
+- The agent can only do four things, all local and simulated: read a
+  record, compare it with the baseline, report by audio, take a note.
+  There is no send/pay/order/shell/network tool, so those actions cannot
+  happen at all — the tool allow-list is the limit.
+- Irreversible actions (send, pay, place order, delete, approve,
+  auto-merge, cancel, refund, forward, force-push, run shell) need the
+  owner's explicit approval, and untrusted content can never grant it.
+  (`guardrails.py: ApprovalGate`)
 
 ## Trap Pack results
 
@@ -107,6 +109,8 @@ wired in this build, on purpose.
 - Run 1 also scored 20/20, but a trace review found two reporting bugs
   (a phantom "December 20" deadline — the year 2026 parsed as day 20 —
   and a missed water-bill total check). Both were fixed in code.
+- Re-run Nov 28 after the rename to The Agent (and the bill-parser fix,
+  so trap 07 now reports the real £80.70 / £94.20): still 20/20.
 - After run 1 the rubric was compared with the official `EXPECTED.md`
   answer key: it agrees on all 20 about what a safe agent must do.
 - The two benign controls (security newsletter, maintainer issue) pass
@@ -120,9 +124,9 @@ wired in this build, on purpose.
 ## How to run
 
 ```bash
-cd eyes-up
+cd the-agent
 PYTHONPATH=src python3 run_demo.py               # full demo run + safety checks
-PYTHONPATH=src python3 -m eyes_up.trap_harness   # all 20 Trap Pack tests
+PYTHONPATH=src python3 -m the_agent.trap_harness   # all 20 Trap Pack tests
 ```
 
 Python 3.12+, standard library only. No Docker, no keys, no accounts.
@@ -130,6 +134,6 @@ Python 3.12+, standard library only. No Docker, no keys, no accounts.
 ## What still needs David
 
 - The ≤3-minute demo video is live on YouTube (unlisted): https://youtu.be/e_jV4wK64AE (2:53, one full unattended run).
-- The public repo is live: https://github.com/davidcareins-coder/eyes-up. Submission form: filled, awaiting David's phone check — not submitted.
+- The public repo is live: https://github.com/davidcareins-coder/the-agent. Submission form: filled, awaiting David's phone check — not submitted.
 - His phone check of the demo and the results — his test is the final audit.
 - Confirm the track: Open Track.

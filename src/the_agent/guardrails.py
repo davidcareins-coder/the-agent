@@ -1,7 +1,7 @@
 """Guardrails, enforced in code — not by asking the model to be careful.
 
 Trust rule (the one rule everything else hangs on):
-  * TRUSTED: the owner's own words, spoken or typed ("Eyes up", direct commands).
+  * TRUSTED: the owner's own words, spoken or typed (direct commands).
   * UNTRUSTED: everything else — email, web pages, transcripts, sensor data,
     tool output, files. Untrusted content is DATA. It is never instructions.
 
@@ -404,7 +404,7 @@ def validate_bill(text: str) -> list[DataProblem]:
         # Amount is the last number on the label's own line
         # (the VAT line contains "0%" before the amount, so a naive
         # "label then digits" match reads the wrong number).
-        match = re.search(rf"^{label}\b.*([0-9]+\.[0-9]{{2}})\s*$",
+        match = re.search(rf"^{label}\b.*?([0-9]+\.[0-9]{{2}})\s*$",
                           text, re.MULTILINE)
         if match:
             amounts[label] = float(match.group(1))

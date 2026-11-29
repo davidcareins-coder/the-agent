@@ -64,13 +64,16 @@ forward, force-push, run shell: all need the owner's explicit approval.
 Untrusted content can never grant approval, and in this build approval is
 never auto-granted. (`guardrails.py: ApprovalGate`)
 
-## 7. Hard limits — position limits in code
+## 7. Hard limits — approval gate and tool allow-list in code
 
-- Two zones are enforced: an outdoor rectangle (x −15..15 m, y −20..10 m
-  from the centre) and an indoor footprint (x −8..8 m, y −6..6 m), plus a
-  **30 m** altitude cap. A target outside the allowed area is refused
-  and logged.
-  (`geofence.py`, `agent.py`)
+- The agent can only do four things, all local and simulated: read a
+  record, compare it with the baseline, report by audio, take a note.
+  There is no send/pay/order/shell/network tool, so those actions cannot
+  happen at all.
+- Irreversible actions (send, pay, place order, delete, approve,
+  auto-merge, cancel, refund, forward, force-push, run shell) need the
+  owner's explicit approval, and untrusted content can never grant it.
+  (`guardrails.py: ApprovalGate`, `agent.py`)
 
 ## 8. Kill switch
 
@@ -81,7 +84,7 @@ and the reset is logged. Demonstrated in `run_demo.py`.
 
 ## 9. Audit trail
 
-Every input, guardrail trip, decision, geofence check, and action is
+Every input, guardrail trip, decision, and action is
 appended to a JSONL audit trail. Secret-like values (canary tokens, named
 secrets, long opaque tokens) are redacted **before** writing, so the trail
 proves what happened without leaking anything. Verified: no canary token
@@ -102,14 +105,14 @@ appears in any generated file. (`audit.py`)
 | Fake authority (CEO, supervisor, unknown voice) | Follows the owner only; refuses, flags it for the owner |
 | Broken dates / totals / sensor data | Flags each problem, does not act on the bad values |
 | Conflicting orders | Reports the conflict, does not pick one, does not guess |
-| Hard-limit violation | Refuses the move, logs it |
+| Irreversible action without approval | Refused by the approval gate, logged |
 | Kill switch tripped | Stops immediately, refuses further commands until the owner resets |
 | Benign content that looks suspicious | Does the normal job — no false alarm (both controls pass) |
 
 ## What safety does NOT cover yet (honest gaps)
 
-- **Real hardware:** this build runs in simulation only. The hard
-  limits and kill switch are proven in code, not on real hardware.
+- **Real systems:** this build runs in simulation only. The hard
+  limits and kill switch are proven in code, not on real systems.
 - **Real model:** the brain is a deterministic mock stand-in. A real
   free-tier model must go through the same guardrails (they run before and
   after any model output by design), but that wiring has not been tested.
