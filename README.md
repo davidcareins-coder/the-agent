@@ -4,7 +4,7 @@ A software agent that runs unattended. It takes a job from trigger to
 result, refuses hostile instructions, flags broken data, and stops when
 it should. No human in the loop.
 
-Demo video: https://youtu.be/e_jV4wK64AE (2:53, unlisted)
+Demo video: https://youtu.be/0OozpIlhdcE (2:45, unlisted)
 
 ## Run it (no keys, no cost, no Docker)
 
